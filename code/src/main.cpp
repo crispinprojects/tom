@@ -66,7 +66,7 @@
 #include "scheduler.hpp"
 #include "wave_generator.hpp"
 #include "text_frontend.hpp"
-
+// TOM C++ Speech Synthesizer
 
 constexpr std::size_t MAX_AUDIO_SAMPLES = 524288;
 constexpr std::uint32_t SAMPLE_RATE_HZ = 22050;
