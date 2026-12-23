@@ -1,0 +1,7 @@
+# Force header and source files to be detected as C++
+*.h linguist-language=C++
+*.hpp linguist-language=C++
+*.cpp linguist-language=C++
+
+# Ignore binary or non-code directories from language stats
+bin/* linguist-vendored
