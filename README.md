@@ -109,6 +109,11 @@ Below is a text-to-speech example.
 
 ```
 
+```bash
+./tom  "Tom, wishes you a happy Christmas!" -debug  -speed 112  -pitch 96 -wav xmas.wav && aplay xmas.wav
+
+```
+
 ## Build
 
 Use the Makefile:
@@ -138,7 +143,7 @@ If your toolchain targets C++17, you can use `-std=c++17` instead of `-std=c++20
 Synthesize speech to a WAV file:
 
 ```bash
-./tom "HELLO MY NAME IS TOM" -speed 96 -pitch 96  -wav hello.wav
+./tom "Hello, my name is Tom." -speed 96 -pitch 96  -wav hello.wav
 ```
 
 Play the result:
@@ -146,13 +151,6 @@ Play the result:
 ```bash
 aplay hello.wav
 ```
-
-Enable debug diagnostics:
-
-```bash
-./tom "HELLO MY NAME IS TOM" -speed 96 -pitch 96 -av 1.8 -wav hello.wav -debug
-```
-
 ### Command-Line Options
 
 ```text
@@ -167,6 +165,53 @@ options:
 ```
 
 By default, TOM does not print detailed diagnostics. Use `-debug` when you want to inspect normalization, phoneme lookup, prosody planning, and audio statistics.
+
+### Debug Output 
+TOM prints detailed diagnostics only when `-debug` is used.
+
+```bash
+./tom "Happy Birthday, Tom!" -debug -speed 96 -pitch 96 -wav birthday.wav  && aplay birthday.wav
+```
+The debug diagnostics is shown below.
+
+```
+Input: Happy Birthday, Tom!
+Speed: 96, Pitch: 96
+[LEXICON] HAPPY
+[LEXICON] BIRTHDAY
+[G2P] TOM
+Sentence: Happy Birthday, Tom!
+Normalized sentence: HAPPY BIRTHDAY, TOM!
+Word-by-word phonetic output:
+[Happy] HH AE1 P IY0 WBD
+[Birthday,] B ER1 TH D EY0 WBD SIL_SHORT
+[Tom!] T AA1 M WBD SIL_LONG
+Prosody plan: 5 syllables
+  [0] nucleus=AE stress=1 phrase_start dur=1.479 amp=1.1424 pitch_off=15 phones: HH(onset) AE(nucleus)
+  [1] nucleus=IY stress=0 dur=0.82 amp=0.9 pitch_off=3.5 phones: P(onset) IY(nucleus)
+  [2] nucleus=ER stress=1 dur=1.45 amp=1.12 pitch_off=8 phones: B(onset) ER(nucleus) TH(coda)
+  [3] nucleus=EY stress=0 phrase_end dur=0.8282 amp=0.9 pitch_off=-1.5 phones: D(onset) EY(nucleus)
+  [4] nucleus=AA stress=1 phrase_start phrase_end final dur=1.49379 amp=1.1424 pitch_off=-2 phones: T(onset) AA(nucleus) M(coda)
+Phonetic output (raw): HH AE1 P IY0 WBD B ER1 TH D EY0 WBD SIL_SHORT T AA1 M WBD SIL_LONG
+Final phoneme stream: HH AE1 P IY0 WBD B ER1 TH D EY0 WBD SIL_SHORT T AA1 M WBD SIL_LONG
+Phoneme tokens: 12, SIL tokens: 2
+Sentence type: exclamation | phonemes: HH AE1 P IY0 WBD B ER1 TH D EY0 WBD SIL_SHORT T AA1 M WBD SIL_LONG
+Audio samples: 58664, bytes: 117328 (legacy canvas: 524288)
+Post amplifier gain: 77.92
+Audio stats: output | samples=58664, duration=2.660s, peak=24000 (-2.70 dBFS), peak-to-peak=1.465, rms=3685.9 (-18.98 dBFS), crest=16.3 dB, full-scale=0.000%, hot>=30000=0.000%, low<16=24.327%
+TOM: Synthesized 16-bit PCM audio written safely to 'birthday.wav'.
+Playing WAVE 'birthday.wav' : Signed 16 bit Little Endian, Rate 22050 Hz, Mon
+```
+The debug output is meant to help diagnose:
+
+- text normalization
+- pronunciation source
+- syllable planning
+- prosody values
+- pause behaviour
+- audio level and stats
+
+It is not a perceptual quality metric. A sentence can have a reasonable prosody plan and still sound imperfect because the acoustic model and G2P rules are simplified.
 
 ---
 
@@ -534,65 +579,6 @@ The renderer applies:
 
 ---
 
-## Debug Output
-
-TOM prints detailed diagnostics only when `-debug` is used.
-
-Example:
-
-```bash
-./tom  "Tom, wishes you a happy Christmas!" -debug  -speed 96  -pitch 96 -wav xmas.wav && aplay xmas.wav
-Input: Tom, wishes you a happy Christmas!
-Speed: 96, Pitch: 96
-[G2P] TOM
-[G2P] WISHES
-[LEXICON] YOU
-[LEXICON] A
-[LEXICON] HAPPY
-[LEXICON] CHRISTMAS
-Sentence: Tom, wishes you a happy Christmas!
-Normalized sentence: TOM, WISHES YOU A HAPPY CHRISTMAS!
-Word-by-word phonetic output:
-[Tom,] T AA1 M WBD SIL_SHORT
-[wishes] W AY1 SH IH0 Z WBD
-[you] Y UW1 WBD
-[a] AH0 WBD
-[happy] HH AE1 P IY0 WBD
-[Christmas!] K R IH1 S M AH0 S WBD SIL_LONG
-Prosody plan: 9 syllables
-  [0] nucleus=AA stress=1 phrase_start phrase_end dur=1.49379 amp=1.1424 pitch_off=15 phones: T(onset) AA(nucleus) M(coda)
-  [1] nucleus=AY stress=1 phrase_start dur=1.479 amp=1.1424 pitch_off=13.75 phones: W(onset) AY(nucleus)
-  [2] nucleus=IH stress=0 dur=0.82 amp=0.9 pitch_off=3.5 phones: SH(onset) IH(nucleus) Z(coda)
-  [3] nucleus=UW stress=1 dur=1.45 amp=1.12 pitch_off=9.25 phones: Y(onset) UW(nucleus)
-  [4] nucleus=AH stress=0 dur=0.82 amp=0.9 pitch_off=1 phones: AH(nucleus)
-  [5] nucleus=AE stress=1 dur=1.45 amp=1.12 pitch_off=6.75 phones: HH(onset) AE(nucleus)
-  [6] nucleus=IY stress=0 dur=0.82 amp=0.9 pitch_off=-1.5 phones: P(onset) IY(nucleus)
-  [7] nucleus=IH stress=1 dur=1.45 amp=1.12 pitch_off=4.25 phones: K(onset) R(onset) IH(nucleus) S(coda)
-  [8] nucleus=AH stress=0 phrase_end final dur=0.8282 amp=0.9 pitch_off=-11 phones: M(onset) AH(nucleus) S(coda)
-Phonetic output (raw): T AA1 M WBD SIL_SHORT W AY1 SH IH0 Z WBD Y UW1 WBD AH0 WBD HH AE1 P IY0 WBD K R IH1 S M AH0 S WBD SIL_LONG
-Final phoneme stream: T AA1 M WBD SIL_SHORT W AY1 SH IH0 Z WBD Y UW1 WBD AH0 WBD HH AE1 P IY0 WBD K R IH1 S M AH0 S WBD SIL_LONG
-Phoneme tokens: 22, SIL tokens: 2
-Sentence type: exclamation | phonemes: T AA1 M WBD SIL_SHORT W AY1 SH IH0 Z WBD Y UW1 WBD AH0 WBD HH AE1 P IY0 WBD K R IH1 S M AH0 S WBD SIL_LONG
-Audio samples: 101614, bytes: 203228 (legacy canvas: 524288)
-Post amplifier gain: 75.71
-Audio stats: output | samples=101614, duration=4.608s, peak=24000 (-2.70 dBFS), peak-to-peak=1.465, rms=3904.5 (-18.48 dBFS), crest=15.8 dB, full-scale=0.000%, hot>=30000=0.000%, low<16=17.692%
-TOM: Synthesized 16-bit PCM audio written safely to 'xmas.wav'.
-Playing WAVE 'xmas.wav' : Signed 16 bit Little Endian, Rate 22050 Hz, Mono
-```
-
-The debug output is meant to help diagnose:
-
-- text normalization
-- pronunciation source
-- syllable planning
-- prosody values
-- pause behaviour
-- audio level and stats
-
-It is not a perceptual quality metric. A sentence can have a reasonable prosody plan and still sound imperfect because the acoustic model and G2P rules are simplified.
-
----
-
 ## Status & Known Limitations
 
 TOM is not a full linguistic speech synthesis system.
@@ -643,7 +629,7 @@ and
 ```
 ./tom  "Tom, wishes you a happy Christmas!" -debug  -speed 96  -pitch 96 -wav xmas.wav && aplay xmas.wav
 ```
-The debug console output for the phrase "Tom, wishes you a happy Christmas!" is shown below.
+The debug console output for the phrase "Tom, wishes you a happy Christmas!" is shown below. Inspect the nucleus, onset and coda phonemes.
 ```
 Input: Tom, wishes you a happy Christmas!
 Speed: 96, Pitch: 96
